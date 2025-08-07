@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Class Register</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Styles & Resets 
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --success-color: #22c55e;
+            --light-gray: #f3f4f6;
+            --medium-gray: #d1d5db;
+            --dark-gray: #374151;
+            --text-color: #1f2937;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }*/
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        :root {
+            --bg-color: #111010;
+            --text-color: #e8eaed;
+            --text-color-secondary: #bdc1c6;
+            --card-yellow: #fdd663;
+            --card-blue: #5c9ce5;
+            --card-grey: #c5c5c5;
+            --card-sky: #87CEEB;
+            --card-lavender: #E6E6FA;
+            --card-sage: #B0C4B1;
+            --card-dark-blue: #1F4E79;
+            --card-purple: #c5a5e8;
+            --card-text-color: #202124;
+            --card-rich-black: #101820;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: 2rem;
+            }
+        }
+
+        /* Page Layouts */
+        .page {
+            width: 100%;
+            background-color: var(--white);
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+          
+        }
+        
+        .page-header h1 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        /* Login Page Styles */
+        #loginPage {
+            max-width: 450px;
+            margin: 5rem auto;
+            padding: 2rem;
+            background-color: var(--white);
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+        }
+
+        #loginPage h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--medium-gray);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            display: inline-block;
+            
+            padding: 0.75rem .6rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--white);
+            border: 1px solid white;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+        
+        .btn-secondary {
+            background-color: #6b7280;
+        }
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        #loginError {
+            color: var(--danger-color);
+            font-size: 0.875rem;
+            text-align: center;
+            margin-top: 1rem;
+            min-height: 1.25rem;
+        }
+
+        #userIdDisplay {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-family: monospace;
+        }
+
+        /* Dashboard Styles */
+        #moduleList {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            #moduleList {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #moduleList {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        .module-card {
+          padding: 24px;
+            border-radius: 6px;
+            text-align: left;
+            color: var(--card-text-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 250px;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .module-card h2 {
+          font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .module-card p {
+            color: #000000;
+            font-size: 0.875rem;
+            flex-grow: 1;
+        }
+
+        .module-card button {
+
+display: flex;
+background-color: rgba(0, 0, 0, 0.1);
+color: var(--card-text-color);
+border: 1px solid rgba(0, 0, 0, 0.2);
+padding: 10px 16px;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 500;
+width: fit-content;
+margin-top: 24px;
+display: flex;
+align-items: center;}
+
+        /* Custom Card Colors */
+        .module-card.yellow { background-color: var(--card-yellow); }
+        .module-card.blue { background-color: var(--card-blue); }
+        .module-card.grey { background-color: var(--card-grey); }
+        .module-card.sky { background-color: var(--card-sky); }
+        .module-card.lavender { background-color:var(--card-lavender); }
+        .module-card.sage { background-color: var(--card-sage); }
+        .module-card.dark-blue { background-color: var(--card-dark-blue); }
+        .module-card.purple { background-color: var(--card-purple); }
+
+        .module-card.red h2, .module-card.red p,
+        .module-card.blue h2, .module-card.blue p,
+        .module-card.yellow h2, .module-card.yellow p,
+        .module-card.green h2, .module-card.green p,
+        .module-card.purple h2, .module-card.purple p,
+        .module-card.sky h2, .module-card.sky p {
+            color: var(--text-color);
+        }
+
+        :root {
+            --bg-color: #111010;
+            --text-color: #e8eaed;
+            --text-color-secondary: #bdc1c6;
+            --card-yellow: #fdd663;
+            --card-blue: #5c9ce5;
+            --card-grey: #c5c5c5;
+            --card-sky: #87CEEB;
+            --card-lavender: #E6E6FA;
+            --card-sage: #B0C4B1;
+            --card-dark-blue: #1F4E79;
+            --card-purple: #c5a5e8;
+            --card-text-color: #202124;
+            --card-rich-black: #101820;
+        }
+
+
+        .card-buttons {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .card-buttons .btn {
+            width: auto;
+           
+            font-size: 0.875rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .card-active-indicator {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 12px;
+            height: 12px;
+            background-color: var(--success-color);
+            border-radius: 50%;
+            border: 2px solid var(--white);
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Live Session Page */
+        .live-session-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 1024px) {
+            .live-session-layout {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+        
+        .panel {
+            background-color: var(--white);
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+        
+        .panel h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        #sessionPin {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.2em;
+            color: var(--primary-color);
+            background-color: var(--light-gray);
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+
+        #qrCodeContainer {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            background-color: var(--white);
+            border-radius: 0.5rem;
+            border: 1px solid var(--medium-gray);
+        }
+
+        #sessionTimer {
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+        
+        .time-controls {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .time-controls p {
+            font-size: 0.875rem;
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+        
+        .time-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .time-buttons .btn {
+            width: auto;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+        }
+        
+        /* List Styles (for students and past sessions) */
+        .data-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .data-list li {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .data-list li:last-child {
+            border-bottom: none;
+        }
+
+        .data-list li.list-item-clickable {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .data-list li.list-item-clickable:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .list-item-main {
+            font-weight: 500;
+        }
+        
+        .list-item-sub {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        .list-item-arrow {
+            font-size: 1.25rem;
+            color: #9ca3af;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #9ca3af;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+        
+        .modal-content h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        #liveSessionPage{
+          background-color: white;
+          padding: 10px;
+          color: var( --bg-color);
+         
+        }
+                /* Global Styles & Variables */
+                :root {
+            --bg-color: #111010;
+            --text-color: #e8eaed;
+            --text-color-secondary: #bdc1c6;
+            --card-yellow: #fdd663;
+            --card-blue: #5c9ce5;
+            --card-grey: #c5c5c5;
+            --card-sky: #87CEEB;
+            --card-lavender: #E6E6FA;
+            --card-sage: #B0C4B1;
+            --card-dark-blue: #1F4E79;
+            --card-purple: #c5a5e8;
+            --card-text-color: #202124;
+            --card-rich-black: #101820;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="app" class="container">
+
+        <!-- Login Page -->
+        <div id="loginPage" class="page">
+            <h1>Lecturer Login</h1>
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-input" value="lecturer@example.com">
+            </div>
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" class="form-input" value="password123">
+            </div>
+            <button id="loginButton" class="btn btn-primary">Sign In</button>
+            <p id="loginError"></p>
+            <div id="userIdDisplay">User ID: Not signed in</div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page hidden">
+            <div class="page-header">
+                <h1>My Modules</h1>
+                <button id="logoutButton" class="btn btn-danger">Logout</button>
+            </div>
+            <div id="moduleList">
+                <!-- Module cards will be injected here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Live Session Page -->
+        <div id="liveSessionPage" class="page hidden">
+            <div class="page-header">
+                <button class="btn btn-secondary back-to-dashboard"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#fff"><path d="m294.92-450 227.85 227.85L480-180 180-480l300-300 42.77 42.15L294.92-510H780v60H294.92Z"/></svg></button>
+                <h1 id="liveSessionModuleTitle">Live Session</h1>
+                <div></div> <!-- Spacer -->
+            </div>
+            <div class="live-session-layout">
+                <div class="panel">
+                    <h2>Session Details</h2>
+                    <p class="form-label">Class PIN</p>
+                    <div id="sessionPin">------</div>
+                    <div id="qrCodeContainer">
+                        <div id="qrCode"></div>
+                    </div>
+                    <div id="sessionTimer">Expires in: <strong>--:--</strong></div>
+                    <div class="time-controls">
+                        <p>Session Duration</p>
+                        <div class="time-buttons">
+                            <button class="btn btn-secondary time-btn" data-time="300">5 min</button>
+                            <button class="btn btn-primary time-btn" data-time="600">10 min</button>
+                            <button class="btn btn-secondary time-btn" data-time="1200">20 min</button>
+                        </div>
+                    </div>
+                     <button id="createSessionButton" class="btn btn-primary" style="margin-top: 1rem;">Create Session</button>
+                     <button id="endSessionButton" class="btn btn-danger hidden" style="margin-top: 1rem;">End Session Now</button>
+                </div>
+                <div class="panel">
+                    <h2>Live Submissions (<span id="studentCount">0</span>)</h2>
+                    <ul id="studentList" class="data-list">
+                        <!-- Student submissions will appear here -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Past Sessions Page -->
+        <div id="pastSessionsPage" class="page hidden">
+            <div class="page-header">
+                 <button class="btn btn-secondary back-to-dashboard">&larr; Dashboard</button>
+                 <h1 id="pastSessionsTitle">Past Sessions</h1>
+                 <div></div>
+            </div>
+            <div class="panel">
+                <ul id="pastSessionsList" class="data-list">
+                    <!-- List of past sessions will be injected here -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Past Session Details Page -->
+        <div id="pastSessionDetailsPage" class="page hidden">
+            <div class="page-header">
+                 <button id="backToPastSessions" class="btn btn-secondary">&larr; Back</button>
+                 <h1 id="pastSessionDetailsTitle">Session Details</h1>
+                 <div></div>
+            </div>
+            <div class="panel">
+                 <h2 id="pastSessionDetailsDate"></h2>
+                 <ul id="pastSessionStudentList" class="data-list">
+                    <!-- List of students for a specific past session -->
+                 </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Active Session Modal -->
+    <div id="activeSessionModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button id="modalCloseButton" class="modal-close">&times;</button>
+            <h2 id="modalModuleTitle">Active Session</h2>
+            <p class="form-label">Class PIN</p>
+            <div id="modalPin" style="font-size: 2rem; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 1rem;"></div>
+            <div id="modalQrCode" style="display: flex; justify-content: center;"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, query, where, serverTimestamp, addDoc, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Configuration ---
+        // IMPORTANT: Replace with your actual Firebase project configuration.
+        const firebaseConfig = {
+    apiKey: "AIzaSyB7XFyQgYQtSR8MIiQ4gWRbwNUbnSYKe5s",
+    authDomain: "hcitest-a31fe.firebaseapp.com",
+    projectId: "hcitest-a31fe",
+    storageBucket: "hcitest-a31fe.firebasestorage.app",
+    messagingSenderId: "1077426886441",
+    appId: "1:1077426886441:web:1e45dfc838b48e34f20938"
+  };
+        // --- Hardcoded Module Data ---
+        const LECTURER_MODULES = [
+            { id: 'HCI2', name: 'HCOMPUTER INTERACTION II', code: 'HCIII', colorClass: 'yellow' },
+            { id: 'DES2', name: 'DEVELOPMENT SOFTWARE II', code: 'DESII', colorClass: 'blue' },
+            { id: 'TEP1', name: 'TECHNICAL PROGRAMMING I', code: 'TEPI', colorClass: 'grey' },
+            { id: 'INF2', name: 'INFORMATION SYSTEMS II', code: 'INFII', colorClass: 'purple' },
+            { id: 'DEV1', name: 'DEVELOPMENT SOFTWARE I', code: 'DEVII', colorClass: 'sky' },
+            { id: 'ITS1', name: 'INFORMATION TECHNOLOGY SKILLS I', code: 'ITSI', colorClass: 'lavender' },
+            { id: 'DEV1_2', name: 'DEVELOPMENT SOFTWARE I', code: 'DEVI', colorClass: 'sage' },
+            { id: 'INF1', name: 'INFORMATION SYSTEM I', code: 'INFI', colorClass: 'dark-blue' }
+        ];
+
+
+        // --- App Initialization ---
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        // --- Global State ---
+        let currentUser = null;
+        let activeListeners = [];
+        let sessionTimerInterval = null;
+        let currentModule = null;
+
+        // --- DOM Elements ---
+        const pages = {
+            login: document.getElementById('loginPage'),
+            dashboard: document.getElementById('dashboardPage'),
+            liveSession: document.getElementById('liveSessionPage'),
+            pastSessions: document.getElementById('pastSessionsPage'),
+            pastSessionDetails: document.getElementById('pastSessionDetailsPage'),
+        };
+        
+        const loginBtn = document.getElementById('loginButton');
+        const logoutBtn = document.getElementById('logoutButton');
+        const moduleListEl = document.getElementById('moduleList');
+        // Live Session
+        const liveSessionTitleEl = document.getElementById('liveSessionModuleTitle');
+        const studentCountEl = document.getElementById('studentCount');
+        const studentListEl = document.getElementById('studentList');
+        const sessionPinEl = document.getElementById('sessionPin');
+        const qrCodeContainerEl = document.getElementById('qrCode');
+        const sessionTimerEl = document.getElementById('sessionTimer');
+        const createSessionBtn = document.getElementById('createSessionButton');
+        const endSessionBtn = document.getElementById('endSessionButton');
+        const timeButtonsContainer = document.querySelector('.time-buttons');
+        // Past Sessions
+        const pastSessionsTitleEl = document.getElementById('pastSessionsTitle');
+        const pastSessionsListEl = document.getElementById('pastSessionsList');
+        // Past Session Details
+        const pastSessionDetailsTitleEl = document.getElementById('pastSessionDetailsTitle');
+        const pastSessionDetailsDateEl = document.getElementById('pastSessionDetailsDate');
+        const pastSessionStudentListEl = document.getElementById('pastSessionStudentList');
+        const backToPastSessionsBtn = document.getElementById('backToPastSessions');
+        // Modal
+        const activeSessionModal = document.getElementById('activeSessionModal');
+        const modalCloseBtn = document.getElementById('modalCloseButton');
+        const modalModuleTitle = document.getElementById('modalModuleTitle');
+        const modalPin = document.getElementById('modalPin');
+        const modalQrCode = document.getElementById('modalQrCode');
+
+        // --- Page Navigation ---
+        const showPage = (pageName) => {
+            Object.values(pages).forEach(page => page.classList.add('hidden'));
+            if (pages[pageName]) {
+                pages[pageName].classList.remove('hidden');
+            }
+        };
+
+        // --- Authentication ---
+        onAuthStateChanged(auth, (user) => {
+            cleanupListeners();
+            if (user) {
+                currentUser = user;
+                document.getElementById('userIdDisplay').textContent = user.uid;
+                setupDashboard();
+                showPage('dashboard');
+            } else {
+                currentUser = null;
+                document.getElementById('userIdDisplay').textContent = 'Not signed in';
+                showPage('login');
+            }
+        });
+
+        loginBtn.addEventListener('click', async () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginErrorEl = document.getElementById('loginError');
+            loginErrorEl.textContent = '';
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                    try {
+                        await createUserWithEmailAndPassword(auth, email, password);
+                    } catch (creationError) {
+                        loginErrorEl.textContent = creationError.message;
+                    }
+                } else {
+                    loginErrorEl.textContent = error.message;
+                }
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => signOut(auth));
+
+        // --- Dashboard Logic ---
+        const setupDashboard = () => {
+            if (!currentUser) return;
+            moduleListEl.innerHTML = '';
+            LECTURER_MODULES.forEach(module => {
+                const card = createModuleCard(module);
+                moduleListEl.appendChild(card);
+                listenForActiveSession(module.id);
+            });
+        };
+        
+        const createModuleCard = (module) => {
+            const card = document.createElement('div');
+            card.className = 'module-card';
+            if (module.colorClass) {
+                card.classList.add(module.colorClass);
+            }
+            card.dataset.moduleId = module.id;
+            card.dataset.moduleName = module.name;
+
+            card.innerHTML = `
+                <div class="card-content">
+                    <h2>${module.name}</h2>
+                    <p>${module.code}</p>
+                </div>
+                <div class="card-buttons">
+                    <button class="btn btn-primary create-class-btn">Create Class</button>
+                    <button class="btn btn-secondary view-past-btn">View Past</button>
+                </div>
+            `;
+            
+            card.querySelector('.create-class-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (card.querySelector('.card-active-indicator')) {
+                    alert('A session is already active for this module. Click the card to view it.');
+                    return;
+                }
+                currentModule = module;
+                setupLiveSessionPage(module);
+                showPage('liveSession');
+            });
+            
+            card.querySelector('.view-past-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentModule = module;
+                showPastSessions(module);
+            });
+            
+            card.addEventListener('click', (e) => {
+                 if (e.target.tagName === 'BUTTON') return;
+                 if (card.querySelector('.card-active-indicator')) {
+                    const sessionId = card.dataset.activeSessionId;
+                    if(sessionId) showActiveSessionModal(sessionId);
+                 }
+            });
+
+            return card;
+        };
+
+        // --- Session Logic ---
+        const listenForActiveSession = (moduleId) => {
+            const sessionsRef = collection(db, 'sessions');
+            const q = query(sessionsRef, where("moduleId", "==", moduleId), where("expiresAt", ">", new Date()));
+
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                const card = document.querySelector(`.module-card[data-module-id="${moduleId}"]`);
+                if (!card) return;
+
+                const existingIndicator = card.querySelector('.card-active-indicator');
+                if (existingIndicator) existingIndicator.remove();
+                delete card.dataset.activeSessionId;
+
+                if (!snapshot.empty) {
+                    const session = snapshot.docs[0];
+                    const indicator = document.createElement('div');
+                    indicator.className = 'card-active-indicator';
+                    card.prepend(indicator);
+                    card.dataset.activeSessionId = session.id;
+                }
+            });
+            activeListeners.push(unsubscribe);
+        };
+        
+        const setupLiveSessionPage = (module) => {
+            liveSessionTitleEl.textContent = module.name;
+            studentListEl.innerHTML = '';
+            studentCountEl.textContent = '0';
+            sessionPinEl.textContent = '------';
+            qrCodeContainerEl.innerHTML = '';
+            createSessionBtn.classList.remove('hidden');
+            endSessionBtn.classList.add('hidden');
+            timeButtonsContainer.parentElement.classList.remove('hidden');
+            sessionTimerEl.textContent = 'Expires in: --:--';
+            
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-secondary');
+            });
+            document.querySelector('.time-btn[data-time="600"]').classList.add('btn-primary');
+            document.querySelector('.time-btn[data-time="600"]').classList.remove('btn-secondary');
+        };
+
+        timeButtonsContainer.addEventListener('click', (e) => {
+            if(e.target.classList.contains('time-btn')) {
+                 document.querySelectorAll('.time-btn').forEach(btn => {
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-secondary');
+                });
+                e.target.classList.add('btn-primary');
+                e.target.classList.remove('btn-secondary');
+            }
+        });
+
+        createSessionBtn.addEventListener('click', async () => {
+            if (!currentModule || !currentUser) return;
+            
+            const selectedTimeBtn = document.querySelector('.time-btn.btn-primary');
+            const durationSeconds = parseInt(selectedTimeBtn.dataset.time, 10);
+            const pin = Math.floor(100000 + Math.random() * 900000).toString();
+            const expiresAt = new Date(new Date().getTime() + durationSeconds * 1000);
+
+            try {
+                const sessionRef = await addDoc(collection(db, 'sessions'), {
+                    lecturerId: currentUser.uid,
+                    moduleId: currentModule.id,
+                    pin: pin,
+                    createdAt: serverTimestamp(),
+                    expiresAt: expiresAt
+                });
+                startSessionView(sessionRef.id, pin, expiresAt);
+            } catch (error) {
+                console.error("Error creating session:", error);
+                alert("Could not create session. Please try again.");
+            }
+        });
+
+        const startSessionView = (sessionId, pin, expiresAt) => {
+             sessionPinEl.textContent = pin;
+             qrCodeContainerEl.innerHTML = '';
+             new QRCode(qrCodeContainerEl, { text: JSON.stringify({ sessionId, pin }), width: 180, height: 180 });
+             createSessionBtn.classList.add('hidden');
+             endSessionBtn.classList.remove('hidden');
+             endSessionBtn.dataset.sessionId = sessionId;
+             timeButtonsContainer.parentElement.classList.add('hidden');
+             startTimer(expiresAt);
+             listenForSubmissions(sessionId);
+        };
+        
+        endSessionBtn.addEventListener('click', async (e) => {
+            if(confirm("Are you sure you want to end this session early?")) {
+                const sessionRef = doc(db, 'sessions', e.target.dataset.sessionId);
+                await updateDoc(sessionRef, { expiresAt: new Date() });
+                showPage('dashboard');
+            }
+        });
+
+        const startTimer = (expiresAt) => {
+            if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+            sessionTimerInterval = setInterval(() => {
+                const distance = expiresAt.getTime() - new Date().getTime();
+                if (distance < 0) {
+                    clearInterval(sessionTimerInterval);
+                    sessionTimerEl.innerHTML = "<strong>Session Expired</strong>";
+                    if(!pages.liveSession.classList.contains('hidden')) {
+                        alert("Session has expired.");
+                        showPage('dashboard');
+                    }
+                    return;
+                }
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                sessionTimerEl.innerHTML = `Expires in: <strong>${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}</strong>`;
+            }, 1000);
+            activeListeners.push({ unsubscribe: () => clearInterval(sessionTimerInterval) });
+        };
+        
+        const listenForSubmissions = (sessionId) => {
+            const q = query(collection(db, 'sessions', sessionId, 'registrations'));
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                studentListEl.innerHTML = '';
+                studentCountEl.textContent = snapshot.size;
+                snapshot.forEach(doc => {
+                    const { studentName, timestamp } = doc.data();
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span class="list-item-main">${studentName || 'Anonymous'}</span> <span class="list-item-sub">${timestamp?.toDate().toLocaleTimeString() || ''}</span>`;
+                    studentListEl.prepend(li);
+                });
+            });
+            activeListeners.push(unsubscribe);
+        };
+
+        // --- Past Sessions Logic ---
+        const showPastSessions = async (module) => {
+            pastSessionsTitleEl.textContent = `Past Sessions: ${module.name}`;
+            pastSessionsListEl.innerHTML = '<li>Loading...</li>';
+            showPage('pastSessions');
+
+            const sessionsRef = collection(db, 'sessions');
+            const q = query(sessionsRef, 
+                where("moduleId", "==", module.id), 
+                where("expiresAt", "<", new Date()),
+                orderBy("expiresAt", "desc")
+            );
+
+            const querySnapshot = await getDocs(q);
+            pastSessionsListEl.innerHTML = '';
+            if (querySnapshot.empty) {
+                pastSessionsListEl.innerHTML = '<li>No past sessions found.</li>';
+                return;
+            }
+
+            for (const sessionDoc of querySnapshot.docs) {
+                const session = { id: sessionDoc.id, ...sessionDoc.data() };
+                const registrationsRef = collection(db, 'sessions', session.id, 'registrations');
+                const registrationsSnap = await getDocs(registrationsRef);
+                
+                const li = document.createElement('li');
+                li.className = 'list-item-clickable';
+                li.innerHTML = `
+                    <div>
+                        <div class="list-item-main">${session.createdAt.toDate().toLocaleDateString()}</div>
+                        <div class="list-item-sub">${registrationsSnap.size} student(s) registered</div>
+                    </div>
+                    <span class="list-item-arrow">&rarr;</span>
+                `;
+                li.addEventListener('click', () => showPastSessionDetails(session, module.name));
+                pastSessionsListEl.appendChild(li);
+            }
+        };
+        
+        const showPastSessionDetails = async (session, moduleName) => {
+            pastSessionDetailsTitleEl.textContent = moduleName;
+            pastSessionDetailsDateEl.textContent = `Registered Students for ${session.createdAt.toDate().toLocaleString()}`;
+            pastSessionStudentListEl.innerHTML = '<li>Loading...</li>';
+            showPage('pastSessionDetails');
+            
+            const registrationsRef = collection(db, 'sessions', session.id, 'registrations');
+            const q = query(registrationsRef, orderBy("timestamp", "asc"));
+            const snapshot = await getDocs(q);
+            
+            pastSessionStudentListEl.innerHTML = '';
+            if (snapshot.empty) {
+                pastSessionStudentListEl.innerHTML = '<li>No students registered for this session.</li>';
+                return;
+            }
+            
+            snapshot.forEach(doc => {
+                const { studentName, timestamp } = doc.data();
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="list-item-main">${studentName}</span><span class="list-item-sub">${timestamp.toDate().toLocaleTimeString()}</span>`;
+                pastSessionStudentListEl.appendChild(li);
+            });
+        };
+
+        // --- Modal Logic ---
+        const showActiveSessionModal = async (sessionId) => {
+            const sessionDoc = await getDoc(doc(db, 'sessions', sessionId));
+            if (sessionDoc.exists()) {
+                const sessionData = sessionDoc.data();
+                const module = LECTURER_MODULES.find(m => m.id === sessionData.moduleId);
+                modalModuleTitle.textContent = module ? module.name : 'Active Session';
+                modalPin.textContent = sessionData.pin;
+                modalQrCode.innerHTML = '';
+                new QRCode(modalQrCode, { text: JSON.stringify({ sessionId, pin: sessionData.pin }), width: 200, height: 200 });
+                activeSessionModal.classList.remove('hidden');
+            }
+        };
+        
+        modalCloseBtn.addEventListener('click', () => activeSessionModal.classList.add('hidden'));
+        activeSessionModal.addEventListener('click', (e) => {
+            if (e.target === activeSessionModal) {
+                 activeSessionModal.classList.add('hidden');
+            }
+        });
+
+        // --- Navigation & Cleanup ---
+        document.querySelectorAll('.back-to-dashboard').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+                showPage('dashboard');
+            });
+        });
+        
+        backToPastSessionsBtn.addEventListener('click', () => {
+            showPastSessions(currentModule);
+        });
+
+        const cleanupListeners = () => {
+            activeListeners.forEach(l => typeof l.unsubscribe === 'function' ? l.unsubscribe() : l());
+            activeListeners = [];
+        };
+
+        // --- Initial Load ---
+        showPage('login');
+
+    </script>
+</body>
+</html>

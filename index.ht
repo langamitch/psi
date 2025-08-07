@@ -1,0 +1,367 @@
+// app.js
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// Global duration variable for session expiration
+let duration = 10; // Default 10 minutes
+
+// Page-specific logic based on pathname
+const page = window.location.pathname.split("/").pop();
+
+if (page === "index.html" || page === "") {
+  // Login Page Logic
+  window.login = async () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    try {
+      await auth.signInWithEmailAndPassword(email, password);
+      window.location.href = "dashboard.html";
+    } catch (error) {
+      alert("Login failed: " + error.message);
+    }
+  };
+}
+
+if (page === "dashboard.html") {
+  // Dashboard Page Logic
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      window.location.href = "index.html";
+      return;
+    }
+    document.getElementById("lecturer-name").textContent = user.displayName || user.email;
+    const modulesRef = db.collection("lecturers").doc(user.uid).collection("modules");
+    const sessionsRef = db.collection("lecturers").doc(user.uid).collection("sessions");
+    const moduleCards = document.getElementById("module-cards");
+
+    // Fetch modules
+    const moduleSnapshot = await modulesRef.get();
+    moduleCards.innerHTML = "";
+    moduleSnapshot.forEach(async (doc) => {
+      const module = { id: doc.id, ...doc.data() };
+      const sessionSnapshot = await sessionsRef.where("moduleId", "==", module.id).where("expiresAt", ">", new Date()).get();
+      const isActive = !sessionSnapshot.empty;
+      const card = `
+        <div class="col-md-4 module-card">
+          <div class="card">
+            ${isActive ? '<span class="active-session">Active</span>' : ""}
+            <div class="card-body">
+              <h5 class="card-title">${module.name}</h5>
+              <button class="btn btn-primary" onclick="goToCreateClass('${module.id}', '${module.name}')">Create Class</button>
+              <button class="btn btn-secondary" onclick="viewPastClasses('${module.id}')">View Past Classes</button>
+            </div>
+          </div>
+        </div>`;
+      moduleCards.innerHTML += card;
+
+      // If active session, attach click event to card for overlay
+      if (isActive) {
+        const cardElement = moduleCards.lastElementChild;
+        cardElement.addEventListener("click", () => showSessionOverlay(module.id, module.name, sessionSnapshot.docs[0].data()));
+      }
+    });
+  });
+
+  window.goToCreateClass = (moduleId, moduleName) => {
+    window.location.href = `create-class.html?moduleId=${moduleId}&moduleName=${encodeURIComponent(moduleName)}`;
+  };
+
+  window.viewPastClasses = (moduleId) => {
+    console.log(`View past classes for module: ${moduleId}`);
+    // Implement past classes page if needed
+  };
+
+  window.showSessionOverlay = (moduleId, moduleName, session) => {
+    document.getElementById("overlay-module").textContent = moduleName;
+    document.getElementById("overlay-pin").textContent = session.pin;
+    const qrDiv = document.getElementById("overlay-qr");
+    qrDiv.innerHTML = "";
+    QRCode.toCanvas(qrDiv, `${window.location.origin}/join-class.html?sessionId=${session.sessionId}`, { width: 200 }, (err) => {
+      if (err) console.error(err);
+    });
+    document.getElementById("session-overlay").style.display = "block";
+  };
+
+  window.closeOverlay = () => {
+    document.getElementById("session-overlay").style.display = "none";
+  };
+
+  window.signOut = () => {
+    auth.signOut().then(() => (window.location.href = "index.html"));
+  };
+}
+
+if (page === "create-class.html") {
+  // Create Class Page Logic
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      window.location.href = "index.html";
+      return;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const moduleId = urlParams.get("moduleId");
+    const moduleName = decodeURIComponent(urlParams.get("moduleName"));
+    document.getElementById("module-name").textContent = moduleName;
+
+    const sessionsRef = db.collection("lecturers").doc(user.uid).collection("sessions");
+    const activeSession = await sessionsRef.where("moduleId", "==", moduleId).where("expiresAt", ">", new Date()).get();
+    if (!activeSession.empty) {
+      alert("An active session already exists for this module.");
+      window.location.href = "dashboard.html";
+      return;
+    }
+
+    let sessionId = null;
+    const submissionsBody = document.getElementById("submissions-body");
+
+    document.getElementById("generate-qr").addEventListener("click", async () => {
+      const pin = Math.floor(100000 + Math.random() * 900000).toString(); // 6-digit PIN
+      sessionId = db.collection("lecturers").doc(user.uid).collection("sessions").doc().id;
+      const expiresAt = new Date(Date.now() + duration * 60 * 1000);
+      const sessionData = {
+        sessionId,
+        moduleId,
+        pin,
+        createdAt: new Date(),
+        expiresAt,
+        duration
+      };
+
+      // Save session to Firebase
+      await sessionsRef.doc(sessionId).set(sessionData);
+      document.getElementById("pin").textContent = pin;
+      const qrDiv = document.getElementById("qr-code");
+      qrDiv.innerHTML = "";
+      QRCode.toCanvas(qrDiv, `${window.location.origin}/join-class.html?sessionId=${sessionId}`, { width: 200 }, (err) => {
+        if (err) console.error(err);
+      });
+
+      // Set up real-time listener for submissions
+      const registersRef = sessionsRef.doc(sessionId).collection("registers");
+      registersRef.orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+        submissionsBody.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          const row = `
+            <tr>
+              <td>${data.studentId}</td>
+              <td>${data.timestamp.toDate().toLocaleString()}</td>
+            </tr>`;
+          submissionsBody.innerHTML += row;
+        });
+      });
+    });
+
+    window.setDuration = (minutes) => {
+      duration = minutes;
+      alert(`Session duration set to ${minutes} minutes`);
+    };
+  });
+}
+
+if (page === "join-class.html") {
+  // Student Join Class Page Logic
+  window.submitAttendance = async () => {
+    const feedbackDiv = document.getElementById("feedback");
+    const sessionId = new URLSearchParams(window.location.search).get("sessionId");
+    const pin = document.getElementById("pin-input").value.trim();
+    const studentId = document.getElementById("student-id").value.trim();
+
+    if (!pin || !studentId) {
+      feedbackDiv.innerHTML = '<div class="alert alert-danger">Please enter both PIN and Student ID.</div>';
+      return;
+    }
+
+    try {
+      const sessionRef = db.collectionGroup("sessions").where("sessionId", "==", sessionId).where("pin", "==", pin);
+      const sessionSnapshot = await sessionRef.get();
+      if (sessionSnapshot.empty) {
+        feedbackDiv.innerHTML = '<div class="alert alert-danger">Invalid session or PIN.</div>';
+        return;
+      }
+
+      const session = sessionSnapshot.docs[0];
+      if (session.data().expiresAt.toDate() < new Date()) {
+        feedbackDiv.innerHTML = '<div class="alert alert-danger">This session has expired.</div>';
+        return;
+      }
+
+      // Check if student has already submitted for this session
+      const existingSubmission = await session.ref.collection("registers").where("studentId", "==", studentId).get();
+      if (!existingSubmission.empty) {
+        feedbackDiv.innerHTML = '<div class="alert alert-warning">You have already submitted attendance for this session.</div>';
+        return;
+      }
+
+      // Record attendance
+      await session.ref.collection("registers").add({
+        studentId,
+        timestamp: new Date()
+      });
+
+      feedbackDiv.innerHTML = '<div class="alert alert-success">Attendance recorded successfully!</div>';
+      document.getElementById("pin-input").value = "";
+      document.getElementById("student-id").value = "";
+    } catch (error) {
+      feedbackDiv.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+    }
+  };
+}
+<!-- join-class.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Join Class</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .container { max-width: 500px; margin-top: 50px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Join Class</h1>
+    <div class="mb-3">
+      <label for="pin-input" class="form-label">Enter PIN</label>
+      <input type="text" id="pin-input" class="form-control" placeholder="6-digit PIN">
+    </div>
+    <div class="mb-3">
+      <label for="student-id" class="form-label">Student ID</label>
+      <input type="text" id="student-id" class="form-control" placeholder="Enter your Student ID">
+    </div>
+    <button class="btn btn-primary" onclick="submitAttendance()">Submit Attendance</button>
+    <div id="feedback" class="mt-3"></div>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+<!-- create-class.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Class</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <h1>Create Class for <span id="module-name"></span></h1>
+    <button id="generate-qr" class="btn btn-primary">Generate QR Code</button>
+    <div id="qr-code"></div>
+    <p>PIN: <span id="pin"></span></p>
+    <div>
+      <label>Session Duration:</label>
+      <button class="btn btn-secondary" onclick="setDuration(5)">5 min</button>
+      <button class="btn btn-secondary" onclick="setDuration(10)">10 min</button>
+      <button class="btn btn-secondary" onclick="setDuration(20)">20 min</button>
+    </div>
+    <h3>Live Submissions</h3>
+    <table class="table table-bordered" id="submissions-table">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Submission Time</th>
+        </tr>
+      </thead>
+      <tbody id="submissions-body"></tbody>
+    </table>
+    <a href="dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+<!-- dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lecturer Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .module-card { position: relative; }
+    .active-session { position: absolute; top: 10px; right: 10px; background: green; color: white; padding: 5px; border-radius: 5px; }
+    .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+    .overlay-content { background: white; padding: 20px; margin: 100px auto; width: 50%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome, <span id="lecturer-name"></span></h1>
+    <button class="btn btn-danger" onclick="signOut()">Sign Out</button>
+    <div id="module-cards" class="row"></div>
+  </div>
+  <div id="session-overlay" class="overlay">
+    <div class="overlay-content">
+      <h3>Active Session</h3>
+      <p>Module: <span id="overlay-module"></span></p>
+      <p>PIN: <span id="overlay-pin"></span></p>
+      <div id="overlay-qr"></div>
+      <button class="btn btn-secondary" onclick="closeOverlay()">Close</button>
+    </div>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+<!-- index.html (Login Page) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <h1>Lecturer Login</h1>
+    <input type="email" id="email" class="form-control mb-2" placeholder="Email">
+    <input type="password" id="password" class="form-control mb-2" placeholder="Password">
+    <button class="btn btn-primary" onclick="login()">Login</button>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /lecturers/{lecturerId} {
+      allow read, write: if request.auth != null && request.auth.uid == lecturerId;
+      match /sessions/{sessionId} {
+        allow read: if request.auth != null && request.auth.uid == lecturerId;
+        match /registers/{registerId} {
+          allow read: if request.auth != null && request.auth.uid == lecturerId;
+          allow write: if request.auth != null; // Allow authenticated students to submit
+        }
+      }
+    }
+  }
+}
