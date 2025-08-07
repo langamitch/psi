@@ -331,7 +331,7 @@ align-items: center;}
         
         .panel {
             background-color: var(--white);
-            border-radius: 0.75rem;
+            text-align: left;
             box-shadow: var(--shadow);
             padding: 1.5rem;
         }
@@ -560,10 +560,10 @@ align-items: center;}
                             <button class="btn btn-secondary time-btn" data-time="1200">20 min</button>
                         </div>
                     </div>
-                     <button id="createSessionButton" class="btn btn-primary" style="margin-top: 1rem;">Create Session</button>
+                     <button id="createSessionButton" class="btn btn-primary" style="margin-top: 1rem; background-color: #bdc1c6;">Create Session</button>
                      <button id="endSessionButton" class="btn btn-danger hidden" style="margin-top: 1rem;">End Session Now</button>
                 </div>
-                <div class="panel">
+                <div class="panel" style="background-color: rgb(210, 210, 210);">
                     <h2>Live Submissions (<span id="studentCount">0</span>)</h2>
                     <ul id="studentList" class="data-list">
                         <!-- Student submissions will appear here -->
